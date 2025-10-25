@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IP Address</title>
+  <link rel="stylesheet" href="style.css">
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+</head>
+<body>
+  <div class="firstimg">
+     <img src="images/pattern-bg-desktop.png" alt="" class="fimg">
+  </div>
+  <div class="top-section">
+    <h1>IP Address Tracker</h1>
+  <div class="input-arrow">
+    <input type="text" placeholder="Search for any IP address or domain" class="input-ip">
+    <img src="images/icon-arrow.svg" alt="" class="icon-arrow">
+  </div>
+  </div>
+    <div class="wrapper">
+    <div class="ip"><span class="addy">IP ADDRESS</span>
+      <div class="addy1"></div>
+    </div>
+    <div class="loca">
+      <div class="location">LOCATION</div>
+      <div class="location1"></div>
+    </div>
+    <div class="timez">
+      <span class="timezone">TIMEZONE</span>
+      <div class="timezone1"></div>
+    </div>
+    <div class="is">
+      <span class="isp">ISP</span>
+      <div class="isp1">
+      </div>
+    </div>
+  </div>
+  <div id="map"></div>
+   <script
+  src="https://unpkg.com/leaflet/dist/leaflet.js"
+></script>
+  <script>
+    let map;
+    let marker;
+    const inputip = document.querySelector('.input-ip')
+    const apiKey = 'at_KlM4fWYNGrqMrgno5GhVRIjy9IBSc';
+    function fetchIPdata(ip = ''){
+      fetch(`https://geo.ipify.org/api/v2/country,city?apiKey=${apiKey}&ipAddress=${ip}`)
+  .then(res => res.json())
+  .then(data => {
+    console.log(data);
+     const ip = data.ip; 
+     inputip.value =ip
+    document.querySelector('.timezone1').textContent =`UTC${data.location.timezone}` 
+    document.querySelector('.addy1').textContent = data.ip;
+    document.querySelector('.location1').textContent = data.location.city;
+    document.querySelector('.isp1').textContent = data.isp;
+    inputip.value = ip;
+    const lat = data.location.lat;
+    const lng = data.location.lng;
+   if (!map) {
+       if (!map) {
+  map = L.map('map', {
+    center: [lat, lng],
+    zoom: 13,
+    zoomControl: false // This disables the + and − buttons
+  });
+}
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+      } else {
+        map.setView([lat, lng], 13); // Re-center existing map
+      }
+
+      // If marker exists, remove and add new one
+      if (marker) {
+        marker.remove();
+      }
+      marker = L.marker([lat, lng]).addTo(map)
+        .bindPopup(`Your Location: ${data.location.city}`)
+        .openPopup();
+    })
+    .catch(err => {
+      console.error('API request failed:', err);
+    });
+    }
+
+fetchIPdata();
+const input = document.querySelector('.icon-arrow')
+   input.addEventListener('click',()=>{
+    const ipvalue = inputip.value.trim();
+    fetchIPdata(ipvalue);
+    })
+    inputip.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'){
+        const ipvalue = inputip.value.trim();
+     fetchIPdata(ipvalue);
+      }
+    })
+  
+  </script>
+</body>
+</html>
